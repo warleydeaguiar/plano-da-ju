@@ -716,7 +716,7 @@ function Step4({ onNext, reviews }: { onNext: () => void; reviews: Testimonial[]
 // ═══════════════════════════════════════════════════════════
 // STEP 5 — PHONE
 // ═══════════════════════════════════════════════════════════
-function Step5({ onNext, phone, setPhone, toastPeople, passo = 5 }: { onNext: () => void; phone: string; setPhone: (v: string) => void; toastPeople: Testimonial[]; passo?: number }) {
+function Step5({ onNext, phone, setPhone, toastPeople, passo = 5, explicaUso = false }: { onNext: () => void; phone: string; setPhone: (v: string) => void; toastPeople: Testimonial[]; passo?: number; explicaUso?: boolean }) {
   const fase = useFaseBF()
   const digits = phone.replace(/\D/g, '').slice(0, 11)
   const display = digits.length > 6 ? `(${digits.slice(0,2)}) ${digits.slice(2,7)}-${digits.slice(7)}` : digits.length > 2 ? `(${digits.slice(0,2)}) ${digits.slice(2)}` : digits
@@ -740,6 +740,16 @@ function Step5({ onNext, phone, setPhone, toastPeople, passo = 5 }: { onNext: ()
           É por aqui que eu te mando o link com a condição da Progressiva Fashion Gold
           {fase === 'esquenta' ? ' — e aviso da Black Friday da Ybera antes de todo mundo.' : fase === 'black' ? ' — e as ofertas da Black Friday.' : '.'}
         </p>
+        {/* Teste fg_telefone_explica (01/12/2026): 36% desistem nesta tela. Na
+            variante, dizemos com clareza para que serve o número antes de pedi-lo. */}
+        {explicaUso && (
+          <div style={{ marginBottom: 18, padding: '12px 14px', background: T.paper, border: `1px solid ${T.line}`, borderRadius: 14, fontSize: 13, lineHeight: 1.55, color: T.ink }}>
+            <div style={{ fontWeight: 600, marginBottom: 4 }}>Para que eu uso o seu número:</div>
+            <div>✓ Te mandar o link com a condição da Progressiva Fashion Gold</div>
+            <div>✓ Te convidar para o grupo VIP de promoções da Ybera</div>
+            <div>✓ Você sai do grupo quando quiser</div>
+          </div>
+        )}
         <label style={{ display: 'block' }}>
           <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8, letterSpacing: 0.3 }}>Celular com DDD</div>
           <div style={{ display: 'flex', alignItems: 'center', background: T.paper, border: `1.5px solid ${valid ? T.gold : T.line}`, borderRadius: 14, padding: '0 14px', height: 56, transition: 'border-color 0.2s ease' }}>
@@ -940,6 +950,8 @@ export default function QuizFashionGoldClient({ experimentos = [] }: { experimen
   // Na variante, o nome vem antes — a pergunta mais fácil primeiro, o telefone depois de já ter começado.
   const nomePrimeiro = experimento?.flag_key === 'fg_nome_primeiro' && lado === 'variant'
   const ordem = nomePrimeiro ? [1, 6, 5, 7] : [1, 5, 6, 7]
+  // Teste fg_telefone_explica (01/12/2026): explica para que serve o número na tela do telefone.
+  const telefoneExplica = experimento?.flag_key === 'fg_telefone_explica' && lado === 'variant'
   const next = () => setStep(s => {
     if (!mostraRoleta) return s + 1
     const i = ordem.indexOf(s)
@@ -1031,7 +1043,7 @@ export default function QuizFashionGoldClient({ experimentos = [] }: { experimen
       {step === 2 && <Step2 onNext={next} />}
       {step === 3 && <Step3 onNext={next} winner={winner} />}
       {step === 4 && <Step4 onNext={next} reviews={reviews} />}
-      {step === 5 && <Step5 onNext={next} phone={phone} setPhone={setPhone} toastPeople={toastPeople} passo={nomePrimeiro ? 6 : 5} />}
+      {step === 5 && <Step5 onNext={next} phone={phone} setPhone={setPhone} toastPeople={toastPeople} passo={nomePrimeiro ? 6 : 5} explicaUso={telefoneExplica} />}
       {step === 6 && <Step6 onNext={next} name={name} setName={setName} passo={nomePrimeiro ? 5 : 6} />}
       {step === 7 && <Step7 onSubmit={handleSubmit} email={email} setEmail={setEmail} loading={loading} />}
       {step === 8 && <StepDescontoLiberado nome={name} href={destinoFinal()} telefone={phone} aoClicar={(destino) => {
